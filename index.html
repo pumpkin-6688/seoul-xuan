@@ -271,9 +271,9 @@
       white-space: nowrap;
     }
 
-    /* Day Summary Header */
-    .day-summary {
-      background: var(--surface);
+    /* Daily Real-time Weather Card (Replaces Day Big Title) */
+    .weather-card {
+      background: linear-gradient(145deg, #FFFFFF 0%, #F6EFE6 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 13px 15px;
@@ -281,32 +281,104 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .day-summary-top {
+    .weather-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 3px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    .day-summary-date {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .day-summary-temp {
-      font-size: 11px;
-      color: var(--text-sub);
-      background: var(--surface-soft);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .day-summary h2 {
-      margin: 0;
-      font-size: 16px;
+    .weather-day-label {
+      font-size: 12.5px;
       font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .weather-refresh-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .weather-refresh-btn:active {
+      background: var(--surface-latte);
+    }
+
+    .weather-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .weather-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .weather-emoji {
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .weather-temp-range {
+      font-size: 20px;
+      font-weight: 900;
       color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .weather-desc {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .weather-tags {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .weather-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #E6DACB;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .weather-foot {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed #E5DACE;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .weather-Updated {
+      color: var(--text-muted);
+      font-size: 11px;
+      white-space: nowrap;
     }
 
     /* Minimalist Collapsible Stop Cards */
@@ -888,7 +960,6 @@
       margin-top: 2px;
     }
 
-    /* Public Wallet Box */
     .wallet-banner {
       background: linear-gradient(145deg, #F7F1E8 0%, #EFE5D7 100%);
       border: 1px solid #E2D3C1;
@@ -1074,7 +1145,7 @@
     .exp-main { font-weight: 800; font-size: 14px; color: var(--primary-dark); }
     .exp-sub { font-size: 11.5px; color: var(--text-muted); }
 
-    /* Bottom Navigation (4 Tabs, Cream Frosted) */
+    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1253,7 +1324,7 @@
       </div>
     </header>
 
-    <!-- TAB 1: 分日行程規劃（直接呈現 Day 1 ~ Day 5） -->
+    <!-- TAB 1: 分日行程規劃（頂部為首爾當日即時天氣卡） -->
     <main id="tab-itinerary" class="tab-panel active">
       <div class="sticky-bar">
         <div class="day-scroll" id="daySelector"></div>
@@ -1269,6 +1340,10 @@
         </div>
       </div>
 
+      <!-- 當日即時天氣預報區塊 -->
+      <div id="dayWeatherBanner"></div>
+
+      <!-- 當日行程卡片列表 -->
       <div id="itineraryContainer"></div>
     </main>
 
@@ -1448,7 +1523,7 @@
         </div>
       </div>
 
-      <!-- 新增：公費錢包（韓元現金信封） -->
+      <!-- 公費錢包（韓元現金信封） -->
       <div class="card-box">
         <div class="card-title">
           <span>💵 公費錢包（韓元信封）</span>
@@ -1737,8 +1812,8 @@
           dayLabel: "Day 1",
           dateStr: "12/12 六",
           fullDate: "2026-12-12",
-          theme: "抵達首爾・明洞換錢與逛街美食",
-          weatherHint: "-3°C ~ 4°C",
+          fallbackMin: -3,
+          fallbackMax: 4,
           stops: [
             {
               id: "d1-1",
@@ -1852,8 +1927,8 @@
           dayLabel: "Day 2",
           dateStr: "12/13 日",
           fullDate: "2026-12-13",
-          theme: "江南醫美與商圈・聖水洞潮流選物與排骨湯",
-          weatherHint: "午後戶外逛街注意防風",
+          fallbackMin: -4,
+          fallbackMax: 4,
           stops: [
             {
               id: "d2-1",
@@ -1954,8 +2029,8 @@
           dayLabel: "Day 3",
           dateStr: "12/14 一",
           fullDate: "2026-12-14",
-          theme: "韓屋古宮漫步・土俗村參雞湯與光化門聖誕燈節",
-          weatherHint: "夜間燈節極冷，必戴手套圍巾",
+          fallbackMin: -5,
+          fallbackMax: 3,
           stops: [
             {
               id: "d3-1",
@@ -2081,8 +2156,8 @@
           dayLabel: "Day 4",
           dateStr: "12/15 二",
           fullDate: "2026-12-15",
-          theme: "漢南洞設計師街區・汝矣島現代百貨・樂天超市",
-          weatherHint: "漢南洞有坡道，穿好走的鞋",
+          fallbackMin: -4,
+          fallbackMax: 4,
           stops: [
             {
               id: "d4-1",
@@ -2205,8 +2280,8 @@
           dayLabel: "Day 5",
           dateStr: "12/16 三",
           fullDate: "2026-12-16",
-          theme: "專車前往仁川機場・免稅採買與平安返台",
-          weatherHint: "預留 3 小時充裕報到退稅",
+          fallbackMin: -3,
+          fallbackMax: 5,
           stops: [
             {
               id: "d5-1",
@@ -2310,7 +2385,8 @@
         STOP_MEMOS: "seoul2026_stop_memos_v1",
         PACKING: "seoul2026_packing_v1",
         SHOPPING: "seoul2026_shopping_v2",
-        EXPENSE_STATE: "seoul2026_expenses_v1"
+        EXPENSE_STATE: "seoul2026_expenses_v1",
+        WEATHER_CACHE: "seoul2026_weather_v1"
       };
 
       var doneStops = loadState(STORAGE_KEYS.DONE_STOPS, {});
@@ -2327,7 +2403,13 @@
         expenseState.poolKrw = 0;
       }
 
-      // 預設直接進入 Day 1（若當天為旅遊日期則自動對應當天）
+      var weatherState = loadState(STORAGE_KEYS.WEATHER_CACHE, {
+        updatedAt: "",
+        current: null,
+        daily: {}
+      });
+      var weatherLoading = false;
+
       var todayIso = new Date().toISOString().slice(0, 10);
       var currentDayView = "D1";
       for (var i = 0; i < ITINERARY_DATA.length; i++) {
@@ -2343,984 +2425,61 @@
       var allExpandedMode = false;
       var walletDrawerOpen = expenseState.poolKrw === 0;
 
-      /* ========== 底部主導覽切換 ========== */
-      var navBtns = document.querySelectorAll(".nav-btn");
-      var tabPanels = document.querySelectorAll(".tab-panel");
+      /* ========== 首爾即時天氣串接（Open-Meteo 免金鑰公開氣象） ========== */
+      function getWeatherInfo(code) {
+        if (code === 0) return { icon: "☀️", text: "晴朗" };
+        if (code === 1) return { icon: "🌤️", text: "大致晴朗" };
+        if (code === 2) return { icon: "⛅", text: "多雲時晴" };
+        if (code === 3) return { icon: "☁️", text: "陰天" };
+        if (code === 45 || code === 48) return { icon: "🌫️", text: "有霧" };
+        if (code >= 51 && code <= 57) return { icon: "🌦️", text: "微雨" };
+        if (code >= 61 && code <= 67) return { icon: "🌧️", text: "降雨" };
+        if (code >= 71 && code <= 77) return { icon: "❄️", text: "降雪" };
+        if (code >= 80 && code <= 82) return { icon: "🌦️", text: "陣雨" };
+        if (code === 85 || code === 86) return { icon: "🌨️", text: "陣雪" };
+        if (code >= 95) return { icon: "⛈️", text: "雷雨" };
+        return { icon: "⛅", text: "多雲" };
+      }
 
-      navBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var targetId = btn.getAttribute("data-target");
-          navBtns.forEach(function (b) { b.classList.remove("active"); });
-          tabPanels.forEach(function (p) { p.classList.remove("active"); });
-          btn.classList.add("active");
-          document.getElementById(targetId).classList.add("active");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      });
-
-      /* ========== 共用放大字卡 Modal ========== */
-      var cardModal = document.getElementById("cardModal");
-      var modalTag = document.getElementById("modalTag");
-      var modalKr = document.getElementById("modalKr");
-      var modalSub = document.getElementById("modalSub");
-      var modalZh = document.getElementById("modalZh");
-      var modalMapLink = document.getElementById("modalMapLink");
-      var modalCopyPayload = "";
-
-      function openModal(opts) {
-        modalTag.textContent = opts.tag || "기사님, 여기로 가주세요 🙏";
-        modalKr.textContent = opts.kr || "";
-        modalSub.textContent = opts.sub || "";
-        modalSub.style.display = opts.sub ? "block" : "none";
-        modalZh.textContent = opts.zh || "";
-        modalCopyPayload = opts.copyText || opts.kr || "";
-
-        if (opts.query) {
-          modalMapLink.style.display = "inline-flex";
-          modalMapLink.href = naverUrl(opts.query);
-        } else {
-          modalMapLink.style.display = "none";
+      function getDressingTip(minTemp, code, pop) {
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+          return "❄️ 預報可能飄雪，請穿防滑好走的鞋並備摺疊傘";
         }
-        cardModal.classList.add("open");
-      }
-
-      document.getElementById("modalCloseBtn").addEventListener("click", function () {
-        cardModal.classList.remove("open");
-      });
-
-      cardModal.addEventListener("click", function (e) {
-        if (e.target === cardModal) cardModal.classList.remove("open");
-      });
-
-      document.getElementById("modalCopyBtn").addEventListener("click", function () {
-        copyText(modalCopyPayload, modalKr.textContent);
-      });
-
-      document.getElementById("heroHotelBtn").addEventListener("click", function () {
-        openModal({
-          tag: "🏨 下榻飯店 · 請載我們到這裡",
-          kr: HOTEL_INFO.kr,
-          sub: HOTEL_INFO.addr,
-          zh: HOTEL_INFO.zh,
-          query: HOTEL_INFO.query,
-          copyText: HOTEL_INFO.kr + " (" + HOTEL_INFO.addr + ")"
-        });
-      });
-
-      /* ========== TAB 1: 分日行程渲染（Day 1 ~ Day 5） ========== */
-      function renderDaySelector() {
-        var wrap = document.getElementById("daySelector");
-        var html = "";
-
-        ITINERARY_DATA.forEach(function (day) {
-          var act = currentDayView === day.id ? "active" : "";
-          html += '<button type="button" class="day-pill ' + act + '" data-day="' + day.id + '">' +
-                  '<span>' + escapeHtml(day.dayLabel) + '</span>' +
-                  '<span class="sub-date">' + escapeHtml(day.dateStr) + '</span></button>';
-        });
-        wrap.innerHTML = html;
-
-        wrap.querySelectorAll(".day-pill").forEach(function (pill) {
-          pill.addEventListener("click", function () {
-            currentDayView = pill.getAttribute("data-day");
-            renderDaySelector();
-            renderItinerary();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          });
-        });
-      }
-
-      function getCatClass(cat) {
-        if (cat === "food") return "cat-food";
-        if (cat === "shop") return "cat-shop";
-        if (cat === "sight") return "cat-sight";
-        return "cat-transit";
-      }
-
-      function matchFilter(cat, filter) {
-        if (filter === "all") return true;
-        if (filter === "transit") return cat === "transit" || cat === "hotel";
-        return cat === filter;
-      }
-
-      function findStop(sid) {
-        for (var d = 0; d < ITINERARY_DATA.length; d++) {
-          var stops = ITINERARY_DATA[d].stops;
-          for (var s = 0; s < stops.length; s++) {
-            if (stops[s].id === sid) return stops[s];
-          }
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (typeof pop === "number" && pop >= 50)) {
+          return "☂️ 降雨機率較高，出門記得隨身攜帶摺疊傘";
         }
-        return null;
+        if (typeof minTemp === "number" && minTemp <= -5) {
+          return "🧣 低溫極寒，早晚外出務必戴好毛帽、圍巾與手套";
+        }
+        return "🧥 室內暖氣強、室外氣溫低，建議採洋蔥式穿搭";
       }
 
-      function renderItinerary() {
-        var container = document.getElementById("itineraryContainer");
-        var dayObj = null;
+      function renderWeatherBanner() {
+        var bannerEl = document.getElementById("dayWeatherBanner");
+        if (!bannerEl) return;
+
+        var dayObj = ITINERARY_DATA[0];
         for (var i = 0; i < ITINERARY_DATA.length; i++) {
           if (ITINERARY_DATA[i].id === currentDayView) {
             dayObj = ITINERARY_DATA[i];
             break;
           }
         }
-        if (!dayObj) {
-          dayObj = ITINERARY_DATA[0];
-          currentDayView = dayObj.id;
-        }
 
-        document.getElementById("expandAllBtn").textContent = allExpandedMode ? "收合全部" : "展開全部";
-
-        var stops = dayObj.stops.filter(function (s) {
-          return matchFilter(s.cat, currentCatFilter);
-        });
-
-        var out = '<div class="day-summary">' +
-          '<div class="day-summary-top">' +
-            '<span class="day-summary-date">' + escapeHtml(dayObj.dayLabel + " · " + dayObj.dateStr) + '</span>' +
-            '<span class="day-summary-temp">🌡️ ' + escapeHtml(dayObj.weatherHint) + '</span>' +
-          '</div>' +
-          '<h2>' + escapeHtml(dayObj.theme) + '</h2>' +
-        '</div>';
-
-        if (stops.length === 0) {
-          out += '<div class="empty-hint">此分類下沒有行程，請點選「全部」檢視。</div>';
-        } else {
-          stops.forEach(function (stop) {
-            var isDone = !!doneStops[stop.id];
-            var isExp = allExpandedMode || !!expandedCards[stop.id];
-            var memoVal = stopMemos[stop.id] || "";
-
-            var memoPreviewHtml = (!isExp && memoVal)
-              ? ('<div class="memo-preview">📝 ' + escapeHtml(memoVal) + '</div>')
-              : "";
-
-            var recsHtml = "";
-            if (stop.recs && stop.recs.length > 0) {
-              var links = stop.recs.map(function (r) {
-                return '<a class="rec-pill" href="' + naverUrl(r.kr) + '" target="_blank" rel="noopener noreferrer"><b>N</b> ' + escapeHtml(r.name) + '</a>';
-              }).join("");
-              recsHtml = '<div class="rec-wrap">' +
-                '<div class="rec-label">順路推薦名單（點擊開啟 Naver Maps）：</div>' +
-                '<div class="rec-pills">' + links + '</div>' +
-              '</div>';
-            }
-
-            out += '<article class="stop-card ' + (isDone ? "done " : "") + (isExp ? "expanded" : "") + '" id="card-' + stop.id + '">' +
-              '<div class="stop-header">' +
-                '<span class="time-pill">' + escapeHtml(stop.time) + '</span>' +
-                '<div class="stop-header-right">' +
-                  '<span class="cat-pill ' + getCatClass(stop.cat) + '">' + escapeHtml(stop.catLabel) + '</span>' +
-                  '<button type="button" class="check-circle" data-done="' + stop.id + '" title="標記完成">✓</button>' +
-                '</div>' +
-              '</div>' +
-              '<h3 class="stop-title">' + escapeHtml(stop.title) + '</h3>' +
-              '<div class="stop-kr">' + escapeHtml(stop.kr) + '</div>' +
-              memoPreviewHtml +
-              '<div class="stop-actions">' +
-                '<a class="btn-map" href="' + naverUrl(stop.query) + '" target="_blank" rel="noopener noreferrer">🗺️ Naver 導航</a>' +
-                '<button type="button" class="btn-soft" data-driver="' + stop.id + '">🚕 指路卡</button>' +
-                '<button type="button" class="btn-soft" data-expand="' + stop.id + '">' + (isExp ? "收合 ▴" : "詳情 ▾") + '</button>' +
-              '</div>' +
-              '<div class="stop-details">' +
-                '<div class="detail-row">⏳ <strong>停留：</strong>' + escapeHtml(stop.duration) + '</div>' +
-                '<div class="detail-row">🚇 <strong>交通：</strong>' + escapeHtml(stop.transit) + '</div>' +
-                '<div class="tip-block">💡 ' + escapeHtml(stop.tip) + '</div>' +
-                recsHtml +
-                '<div class="memo-box">' +
-                  '<label class="form-label">📝 隨手備忘（訂位代號／必吃筆記，自動儲存）</label>' +
-                  '<input type="text" class="memo-input" data-memo-id="' + stop.id + '" value="' + escapeHtml(memoVal) + '" placeholder="點此輸入備忘..." />' +
-                '</div>' +
-              '</div>' +
-            '</article>';
-          });
-        }
-
-        container.innerHTML = out;
-
-        container.querySelectorAll("[data-done]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var sid = btn.getAttribute("data-done");
-            doneStops[sid] = !doneStops[sid];
-            saveState(STORAGE_KEYS.DONE_STOPS, doneStops);
-            renderItinerary();
-          });
-        });
-
-        container.querySelectorAll("[data-expand]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var sid = btn.getAttribute("data-expand");
-            if (allExpandedMode) {
-              allExpandedMode = false;
-              ITINERARY_DATA.forEach(function (d) {
-                d.stops.forEach(function (s) { expandedCards[s.id] = true; });
-              });
-              expandedCards[sid] = false;
-            } else {
-              expandedCards[sid] = !expandedCards[sid];
-            }
-            renderItinerary();
-          });
-        });
-
-        container.querySelectorAll("[data-driver]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var stop = findStop(btn.getAttribute("data-driver"));
-            if (stop) {
-              openModal({
-                tag: "기사님, 여기로 가주세요 🙏 (請載我們到這裡)",
-                kr: stop.kr,
-                sub: stop.addr,
-                zh: stop.title,
-                query: stop.query,
-                copyText: stop.kr + " (" + stop.addr + ")"
-              });
-            }
-          });
-        });
-
-        container.querySelectorAll("[data-memo-id]").forEach(function (inp) {
-          inp.addEventListener("change", function () {
-            var sid = inp.getAttribute("data-memo-id");
-            var val = inp.value.trim();
-            if (val) stopMemos[sid] = val;
-            else delete stopMemos[sid];
-            saveState(STORAGE_KEYS.STOP_MEMOS, stopMemos);
-            showToast("已儲存備忘筆記");
-          });
-        });
-      }
-
-      document.getElementById("expandAllBtn").addEventListener("click", function () {
-        allExpandedMode = !allExpandedMode;
-        if (!allExpandedMode) expandedCards = {};
-        renderItinerary();
-      });
-
-      document.querySelectorAll("#itineraryFilterRow .chip-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          document.querySelectorAll("#itineraryFilterRow .chip-btn").forEach(function (b) {
-            b.classList.remove("active");
-          });
-          btn.classList.add("active");
-          currentCatFilter = btn.getAttribute("data-cat");
-          renderItinerary();
-        });
-      });
-
-      /* ========== TAB 2: 逛街幫手 ========== */
-      var segBtns = document.querySelectorAll(".seg-btn");
-      var subViews = document.querySelectorAll(".sub-view");
-
-      segBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var subId = btn.getAttribute("data-sub");
-          segBtns.forEach(function (b) { b.classList.remove("active"); });
-          subViews.forEach(function (v) { v.classList.remove("active"); });
-          btn.classList.add("active");
-          document.getElementById(subId).classList.add("active");
-        });
-      });
-
-      function estimateKoreaRefund(krw) {
-        if (krw < 15000) return { refund: 0, nextBand: GTF_BANDS[0] };
-        for (var i = 0; i < GTF_BANDS.length; i++) {
-          if (krw >= GTF_BANDS[i].min && krw <= GTF_BANDS[i].max) {
-            return { refund: GTF_BANDS[i].refund, nextBand: GTF_BANDS[i + 1] || null };
-          }
-        }
-        var highRefund = Math.floor((krw * 0.073) / 1000) * 1000;
-        return { refund: highRefund, nextBand: null };
-      }
-
-      function updateTaxCalculator() {
-        var rate = expenseState.rate || 42.5;
-        document.getElementById("shopRateLabel").textContent = "匯率 1 TWD = " + rate + " KRW";
-
-        var raw = parseFloat(document.getElementById("taxKrwInput").value) || 0;
-        var krw = Math.max(0, Math.round(raw));
-        var res = estimateKoreaRefund(krw);
-        var refundKrw = res.refund;
-        var finalKrw = krw - refundKrw;
-
-        document.getElementById("calcOrigTwd").textContent = "NT$ " + formatNum(krw / rate);
-        document.getElementById("calcOrigKrw").textContent = "₩ " + formatNum(krw);
-        document.getElementById("calcRefundKrw").textContent = "₩ " + formatNum(refundKrw);
-        document.getElementById("calcRefundTwd").textContent = "約省 NT$ " + formatNum(refundKrw / rate);
-        document.getElementById("calcFinalTwd").textContent = "NT$ " + formatNum(finalKrw / rate);
-        document.getElementById("calcFinalKrw").textContent = "退稅後實付 ₩ " + formatNum(finalKrw);
-
-        var adviceEl = document.getElementById("taxAdviceBox");
-        if (krw === 0) {
-          adviceEl.innerHTML = "💡 韓國單張收據滿 <strong>₩15,000</strong> 即可退稅！於 Olive Young、樂天超市等店家出示護照即可現場直接扣稅。";
-        } else if (krw < 15000) {
-          var diffMin = 15000 - krw;
-          adviceEl.innerHTML = "⚠️ 未達 ₩15,000 退稅門檻！再湊 <strong>₩" + formatNum(diffMin) + "</strong>（約 NT$" + formatNum(diffMin / rate) + "）即可退稅 <strong>₩1,000</strong>。";
-        } else if (krw < 1000000) {
-          var msg = "✅ 符合<strong>店內現場即時退稅</strong>資格（結帳請主動出示護照正本）。";
-          if (res.nextBand && (res.nextBand.min - krw) <= 8000) {
-            var gap = res.nextBand.min - krw;
-            var extra = res.nextBand.refund - refundKrw;
-            msg += "<br>💡 <strong>湊單小提醒：</strong>再多買 <strong>₩" + formatNum(gap) + "</strong> 滿 ₩" + formatNum(res.nextBand.min) + "，退稅金會直接跳升多退 <strong>₩" + formatNum(extra) + "</strong>！";
-          }
-          adviceEl.innerHTML = msg;
-        } else {
-          adviceEl.innerHTML = "⚠️ 單筆滿 100 萬韓元無法於店內即時扣稅，請向店員索取<strong>退稅單</strong>至市區或機場退稅（退稅金達 ₩75,000 以上，託運前須先給機場海關檢查商品）。";
-        }
-      }
-
-      document.getElementById("taxKrwInput").addEventListener("input", updateTaxCalculator);
-
-      document.querySelectorAll("[data-add-krw]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var addVal = parseInt(btn.getAttribute("data-add-krw"), 10);
-          var inp = document.getElementById("taxKrwInput");
-          if (addVal === 0) {
-            inp.value = "";
-          } else {
-            var cur = parseFloat(inp.value) || 0;
-            inp.value = cur + addVal;
-          }
-          updateTaxCalculator();
-        });
-      });
-
-      function renderShoppingWishlist() {
-        var total = shoppingList.length;
-        var bought = shoppingList.filter(function (x) { return x.done; }).length;
-        document.getElementById("shopCountLabel").textContent = bought + " / " + total + " 已買";
-
-        var wrap = document.getElementById("shopListContainer");
-        if (total === 0) {
-          wrap.innerHTML = '<div class="empty-hint">目前清單是空的，從上方輸入想買的伴手禮或代購商品吧！</div>';
-          return;
-        }
-
-        var groups = {};
-        var order = ["明洞 / Olive Young", "聖水洞 / 江南", "漢南洞 / 現代百貨", "首爾站樂天超市"];
-        shoppingList.forEach(function (item) {
-          if (!groups[item.place]) {
-            groups[item.place] = [];
-            if (order.indexOf(item.place) === -1) order.push(item.place);
-          }
-          groups[item.place].push(item);
-        });
-
-        var html = "";
-        order.forEach(function (place) {
-          var arr = groups[place];
-          if (!arr || arr.length === 0) return;
-          html += '<div class="group-heading"><span>📍 ' + escapeHtml(place) + '</span><span>' + arr.length + '</span></div>';
-          arr.forEach(function (item) {
-            html += '<div class="check-row ' + (item.done ? "checked" : "") + '" data-shop-toggle="' + item.id + '">' +
-              '<div class="check-left">' +
-                '<span class="check-box">' + (item.done ? "✓" : "") + '</span>' +
-                '<span class="check-text">' + escapeHtml(item.text) + '</span>' +
-              '</div>' +
-              '<button type="button" class="btn-text-danger" data-shop-del="' + item.id + '">✕</button>' +
-            '</div>';
-          });
-        });
-        wrap.innerHTML = html;
-
-        wrap.querySelectorAll("[data-shop-toggle]").forEach(function (row) {
-          row.addEventListener("click", function (e) {
-            if (e.target && e.target.hasAttribute("data-shop-del")) return;
-            var id = row.getAttribute("data-shop-toggle");
-            for (var i = 0; i < shoppingList.length; i++) {
-              if (shoppingList[i].id === id) {
-                shoppingList[i].done = !shoppingList[i].done;
-                break;
-              }
-            }
-            saveState(STORAGE_KEYS.SHOPPING, shoppingList);
-            renderShoppingWishlist();
-          });
-        });
-
-        wrap.querySelectorAll("[data-shop-del]").forEach(function (btn) {
-          btn.addEventListener("click", function (e) {
-            e.stopPropagation();
-            var id = btn.getAttribute("data-shop-del");
-            shoppingList = shoppingList.filter(function (x) { return x.id !== id; });
-            saveState(STORAGE_KEYS.SHOPPING, shoppingList);
-            renderShoppingWishlist();
-          });
-        });
-      }
-
-      document.getElementById("addShopForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        var inp = document.getElementById("shopItemText");
-        var text = inp.value.trim();
-        if (!text) return;
-        shoppingList.push({
-          id: "s_" + Date.now(),
-          place: document.getElementById("shopPlace").value,
-          text: text,
-          done: false
-        });
-        inp.value = "";
-        saveState(STORAGE_KEYS.SHOPPING, shoppingList);
-        renderShoppingWishlist();
-        showToast("已加入必買清單");
-      });
-
-      function renderKoreanPhrases() {
-        var grid = document.getElementById("phraseGrid");
-        grid.innerHTML = KOREAN_PHRASES.map(function (p, idx) {
-          return '<button type="button" class="phrase-item" data-phrase-idx="' + idx + '">' +
-            '<div>' +
-              '<div class="phrase-zh">' + escapeHtml(p.zh) + '</div>' +
-              '<div class="phrase-kr">' + escapeHtml(p.kr) + '</div>' +
-            '</div>' +
-            '<span class="phrase-zoom">🔍 放大</span>' +
-          '</button>';
-        }).join("");
-
-        grid.querySelectorAll("[data-phrase-idx]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var p = KOREAN_PHRASES[parseInt(btn.getAttribute("data-phrase-idx"), 10)];
-            openModal({
-              tag: "💬 韓語溝通字卡",
-              kr: p.kr,
-              sub: p.zh,
-              zh: p.sub,
-              query: null,
-              copyText: p.kr
-            });
-          });
-        });
-      }
-
-      /* ========== TAB 3: 行李清單 ========== */
-      function renderPackingList() {
-        var total = packingList.length;
-        var doneCount = packingList.filter(function (x) { return x.done; }).length;
-        var pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
-
-        document.getElementById("packProgressText").textContent = "已準備 " + doneCount + " / " + total + " 項";
-        document.getElementById("packPercentText").textContent = pct + "%";
-        document.getElementById("packProgressBar").style.width = pct + "%";
-
-        var filtered = packingList.filter(function (x) {
-          if (currentPackFilter === "todo") return !x.done;
-          if (currentPackFilter === "done") return x.done;
-          return true;
-        });
-
-        var container = document.getElementById("packingListContainer");
-        if (filtered.length === 0) {
-          container.innerHTML = '<div class="empty-hint">此篩選條件下沒有項目 ✨</div>';
-          return;
-        }
-
-        var groups = {};
-        var cats = ["重要證件與金融", "12月極寒保暖穿搭", "3C電器與逛街小物", "冬日保濕與常備藥"];
-        filtered.forEach(function (item) {
-          if (!groups[item.cat]) {
-            groups[item.cat] = [];
-            if (cats.indexOf(item.cat) === -1) cats.push(item.cat);
-          }
-          groups[item.cat].push(item);
-        });
-
-        var html = "";
-        cats.forEach(function (c) {
-          var arr = groups[c];
-          if (!arr || arr.length === 0) return;
-          html += '<div class="group-heading"><span>' + escapeHtml(c) + '</span><span>' + arr.length + '</span></div>';
-          arr.forEach(function (item) {
-            html += '<div class="check-row ' + (item.done ? "checked" : "") + '" data-pack-id="' + item.id + '">' +
-              '<div class="check-left">' +
-                '<span class="check-box">' + (item.done ? "✓" : "") + '</span>' +
-                '<span class="check-text">' + escapeHtml(item.text) + '</span>' +
-              '</div>' +
-              '<button type="button" class="btn-text-danger" data-pack-del="' + item.id + '">✕</button>' +
-            '</div>';
-          });
-        });
-        container.innerHTML = html;
-
-        container.querySelectorAll("[data-pack-id]").forEach(function (row) {
-          row.addEventListener("click", function (e) {
-            if (e.target && e.target.hasAttribute("data-pack-del")) return;
-            var pid = row.getAttribute("data-pack-id");
-            for (var i = 0; i < packingList.length; i++) {
-              if (packingList[i].id === pid) {
-                packingList[i].done = !packingList[i].done;
-                break;
-              }
-            }
-            saveState(STORAGE_KEYS.PACKING, packingList);
-            renderPackingList();
-          });
-        });
-
-        container.querySelectorAll("[data-pack-del]").forEach(function (btn) {
-          btn.addEventListener("click", function (e) {
-            e.stopPropagation();
-            var pid = btn.getAttribute("data-pack-del");
-            packingList = packingList.filter(function (x) { return x.id !== pid; });
-            saveState(STORAGE_KEYS.PACKING, packingList);
-            renderPackingList();
-          });
-        });
-      }
-
-      document.getElementById("addPackForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        var inp = document.getElementById("newPackText");
-        var text = inp.value.trim();
-        if (!text) return;
-        packingList.push({
-          id: "p_" + Date.now(),
-          cat: document.getElementById("newPackCat").value,
-          text: text,
-          done: false
-        });
-        inp.value = "";
-        saveState(STORAGE_KEYS.PACKING, packingList);
-        renderPackingList();
-        showToast("已加入行李清單");
-      });
-
-      document.querySelectorAll("#packFilterRow .chip-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          document.querySelectorAll("#packFilterRow .chip-btn").forEach(function (b) {
-            b.classList.remove("active");
-          });
-          btn.classList.add("active");
-          currentPackFilter = btn.getAttribute("data-filter");
-          renderPackingList();
-        });
-      });
-
-      document.getElementById("resetPackingBtn").addEventListener("click", function () {
-        if (window.confirm("確定要將行李清單重置回預設狀態嗎？")) {
-          packingList = JSON.parse(JSON.stringify(DEFAULT_PACKING));
-          saveState(STORAGE_KEYS.PACKING, packingList);
-          renderPackingList();
-          showToast("已重置行李清單");
-        }
-      });
-
-      /* ========== TAB 4: 公費錢包 ＆ 4人分帳記帳 ========== */
-      function renderWalletDrawerState() {
-        var drawer = document.getElementById("walletDrawer");
-        var btn = document.getElementById("toggleWalletBtn");
-        if (walletDrawerOpen) {
-          drawer.classList.add("open");
-          btn.textContent = "收合設定 ▴";
-        } else {
-          drawer.classList.remove("open");
-          btn.textContent = "➕ 入金 / 設定";
-        }
-      }
-
-      document.getElementById("toggleWalletBtn").addEventListener("click", function () {
-        walletDrawerOpen = !walletDrawerOpen;
-        renderWalletDrawerState();
-      });
-
-      function addPoolFund(multiplier) {
-        var inp = document.getElementById("poolAddInput");
-        var val = parseFloat(inp.value);
-        if (!val || val <= 0) {
-          showToast("請先輸入要入金的韓元金額");
-          return;
-        }
-        var added = Math.round(val * multiplier);
-        expenseState.poolKrw = (expenseState.poolKrw || 0) + added;
-        inp.value = "";
-        walletDrawerOpen = false;
-        saveState(STORAGE_KEYS.EXPENSE_STATE, expenseState);
-        renderWalletDrawerState();
-        renderExpenseFormMembers(true);
-        renderExpenseDashboard();
-        showToast("已入金 ₩ " + formatNum(added) + " 至公費錢包！");
-      }
-
-      document.getElementById("addPerPersonBtn").addEventListener("click", function () {
-        addPoolFund(4);
-      });
-
-      document.getElementById("addTotalPoolBtn").addEventListener("click", function () {
-        addPoolFund(1);
-      });
-
-      document.getElementById("resetPoolBtn").addEventListener("click", function () {
-        if (!expenseState.poolKrw) return;
-        if (window.confirm("確定要將公費總入金歸零重設嗎？（已記下的支出明細不會被刪除）")) {
-          expenseState.poolKrw = 0;
-          saveState(STORAGE_KEYS.EXPENSE_STATE, expenseState);
-          renderExpenseDashboard();
-          showToast("公費入金已歸零");
-        }
-      });
-
-      function renderMemberSettings() {
-        var wrap = document.getElementById("memberInputsContainer");
-        wrap.innerHTML = expenseState.members.map(function (name, idx) {
-          return '<div class="member-pill">' +
-            '<span class="member-tag">旅伴' + (idx + 1) + '</span>' +
-            '<input type="text" class="member-input" data-m-idx="' + idx + '" value="' + escapeHtml(name) + '" maxlength="12" />' +
-          '</div>';
-        }).join("");
-
-        wrap.querySelectorAll(".member-input").forEach(function (inp) {
-          inp.addEventListener("change", function () {
-            var idx = parseInt(inp.getAttribute("data-m-idx"), 10);
-            var val = inp.value.trim() || ("成員 " + String.fromCharCode(65 + idx));
-            inp.value = val;
-            expenseState.members[idx] = val;
-            saveState(STORAGE_KEYS.EXPENSE_STATE, expenseState);
-            renderExpenseFormMembers(false);
-            renderExpenseDashboard();
-            showToast("已更新旅伴名稱");
-          });
-        });
-
-        document.getElementById("rateInput").value = expenseState.rate;
-      }
-
-      document.getElementById("rateInput").addEventListener("change", function (e) {
-        var val = parseFloat(e.target.value);
-        if (!val || val <= 0) {
-          e.target.value = expenseState.rate;
-          return;
-        }
-        expenseState.rate = val;
-        saveState(STORAGE_KEYS.EXPENSE_STATE, expenseState);
-        renderExpenseDashboard();
-        updateTaxCalculator();
-        showToast("匯率已同步更新");
-      });
-
-      function renderExpenseFormMembers(preferPool) {
-        var payerSel = document.getElementById("expPayer");
-        var prevVal = payerSel.value;
-        var optionsHtml = '<option value="pool">💵 公費錢包（韓元信封）支付</option>';
-        optionsHtml += expenseState.members.map(function (m, idx) {
-          return '<option value="' + idx + '">👤 ' + escapeHtml(m) + ' 個人先墊付</option>';
-        }).join("");
-        payerSel.innerHTML = optionsHtml;
-
-        if (preferPool || (!prevVal && expenseState.poolKrw > 0)) {
-          payerSel.value = "pool";
-        } else if (prevVal) {
-          payerSel.value = prevVal;
-        } else {
-          payerSel.value = "0";
-        }
-
-        document.getElementById("expSplitChecks").innerHTML = expenseState.members.map(function (m, idx) {
-          return '<label class="split-label">' +
-            '<input type="checkbox" name="splitMember" value="' + idx + '" checked />' +
-            '<span>' + escapeHtml(m) + '</span>' +
-          '</label>';
-        }).join("");
-      }
-
-      document.getElementById("expPayer").addEventListener("change", function (e) {
-        if (e.target.value === "pool") {
-          document.getElementById("expCurrency").value = "KRW";
-        }
-      });
-
-      function computeSettlement() {
-        var rate = expenseState.rate || 42.5;
-        var totalTwd = 0;
-        var totalKrw = 0;
-        var poolSpentKrw = 0;
-        var paid = [0, 0, 0, 0];
-        var share = [0, 0, 0, 0];
-
-        expenseState.items.forEach(function (item) {
-          var amt = Number(item.amount) || 0;
-          var twd = item.currency === "KRW" ? (amt / rate) : amt;
-          var krw = item.currency === "KRW" ? amt : (amt * rate);
-          totalTwd += twd;
-          totalKrw += krw;
-
-          if (item.payerIdx === "pool") {
-            poolSpentKrw += krw;
-            // 公費信封由 4 人均攤出資，等同 4 人各付 1/4
-            var quarter = twd / 4;
-            paid[0] += quarter;
-            paid[1] += quarter;
-            paid[2] += quarter;
-            paid[3] += quarter;
-          } else {
-            paid[Number(item.payerIdx) || 0] += twd;
-          }
-
-          var splits = (item.splitIndices && item.splitIndices.length > 0) ? item.splitIndices : [0, 1, 2, 3];
-          var per = twd / splits.length;
-          splits.forEach(function (idx) { share[idx] += per; });
-        });
-
-        var debtors = [];
-        var creditors = [];
-        [0, 1, 2, 3].forEach(function (i) {
-          var net = paid[i] - share[i];
-          if (net < -0.5) debtors.push({ idx: i, amt: -net });
-          else if (net > 0.5) creditors.push({ idx: i, amt: net });
-        });
-
-        debtors.sort(function (a, b) { return b.amt - a.amt; });
-        creditors.sort(function (a, b) { return b.amt - a.amt; });
-
-        var transfers = [];
-        var d = 0, c = 0;
-        while (d < debtors.length && c < creditors.length) {
-          var pay = Math.min(debtors[d].amt, creditors[c].amt);
-          if (pay >= 0.5) {
-            transfers.push({ from: debtors[d].idx, to: creditors[c].idx, twd: pay, krw: pay * rate });
-          }
-          debtors[d].amt -= pay;
-          creditors[c].amt -= pay;
-          if (debtors[d].amt < 0.5) d++;
-          if (creditors[c].amt < 0.5) c++;
-        }
-
-        var poolInKrw = expenseState.poolKrw || 0;
-        var poolRemainKrw = poolInKrw - poolSpentKrw;
-
-        return {
-          totalTwd: totalTwd,
-          totalKrw: totalKrw,
-          poolInKrw: poolInKrw,
-          poolSpentKrw: poolSpentKrw,
-          poolRemainKrw: poolRemainKrw,
-          transfers: transfers
-        };
-      }
-
-      function renderExpenseDashboard() {
-        var res = computeSettlement();
-        var rate = expenseState.rate || 42.5;
-        var count = expenseState.items.length;
-
-        document.getElementById("totalTwdText").textContent = "NT$ " + formatNum(res.totalTwd);
-        document.getElementById("totalKrwText").textContent = "約 ₩ " + formatNum(res.totalKrw);
-        document.getElementById("avgTwdText").textContent = "NT$ " + formatNum(res.totalTwd / 4);
-        document.getElementById("expCountText").textContent = "共 " + count + " 筆紀錄";
-
-        // 更新公費錢包面板
-        var balValEl = document.getElementById("walletRemainKrw");
-        var balLabelEl = document.getElementById("walletBalLabel");
-        var barEl = document.getElementById("walletProgressBar");
-        var tipEl = document.getElementById("walletRefundTip");
-
-        balValEl.textContent = "₩ " + formatNum(res.poolRemainKrw);
-        document.getElementById("walletRemainTwd").textContent = "約 NT$ " + formatNum(res.poolRemainKrw / rate);
-        document.getElementById("walletEachPutText").textContent = "4人每人已出 ₩ " + formatNum(res.poolInKrw / 4);
-        document.getElementById("walletTotalInText").textContent = "總入金 ₩ " + formatNum(res.poolInKrw);
-        document.getElementById("walletSpentText").textContent = "公費已付 ₩ " + formatNum(res.poolSpentKrw);
-
-        if (res.poolRemainKrw < 0) {
-          balLabelEl.textContent = "⚠️ 公費信封已超支";
-          balValEl.classList.add("overdrawn");
-          barEl.style.width = "100%";
-          barEl.classList.add("low");
-          tipEl.style.display = "block";
-          tipEl.textContent = "信封現金不足 ₩ " + formatNum(-res.poolRemainKrw) + "，請點右上角追加公費或改選個人墊付。";
-        } else {
-          balLabelEl.textContent = "信封剩餘韓元";
-          balValEl.classList.remove("overdrawn");
-          var pct = res.poolInKrw > 0 ? Math.max(0, Math.min(100, Math.round((res.poolRemainKrw / res.poolInKrw) * 100))) : 0;
-          barEl.style.width = pct + "%";
-          if (pct <= 20 && res.poolInKrw > 0) barEl.classList.add("low");
-          else barEl.classList.remove("low");
-
-          if (res.poolInKrw > 0 && res.poolRemainKrw > 0) {
-            tipEl.style.display = "block";
-            tipEl.textContent = "✨ 若現在結算信封，4 人平分每人可拿回 ₩ " + formatNum(res.poolRemainKrw / 4) + "（約 NT$ " + formatNum((res.poolRemainKrw / 4) / rate) + "）";
-          } else {
-            tipEl.style.display = "none";
-          }
-        }
-
-        // 更新分帳結算
-        var settleEl = document.getElementById("settlementContainer");
-        if (count === 0) {
-          settleEl.innerHTML = '<div class="empty-hint">新增支出後，將自動計算個人墊付差額。</div>';
-        } else if (res.transfers.length === 0) {
-          settleEl.innerHTML = '<div class="empty-hint">目前各成員收支完全平衡，無須互相轉帳！</div>';
-        } else {
-          settleEl.innerHTML = res.transfers.map(function (t) {
-            return '<div class="settle-row">' +
-              '<span>' + escapeHtml(expenseState.members[t.from]) + ' ➔ 給 ' + escapeHtml(expenseState.members[t.to]) + '</span>' +
-              '<span>NT$ ' + formatNum(t.twd) + ' <small style="font-weight:600;opacity:0.8;">(₩' + formatNum(t.krw) + ')</small></span>' +
-            '</div>';
-          }).join("");
-        }
-
-        // 更新明細列表
-        var listEl = document.getElementById("expenseListContainer");
-        if (count === 0) {
-          listEl.innerHTML = '<div class="empty-hint">尚無支出明細</div>';
-          return;
-        }
-
-        listEl.innerHTML = expenseState.items.slice().reverse().map(function (item) {
-          var payerHtml = item.payerIdx === "pool"
-            ? '<span class="exp-pool-tag">💵 公費錢包</span>'
-            : ('<strong>' + escapeHtml(expenseState.members[item.payerIdx] || "成員") + '</strong> 先付');
-          var splits = (item.splitIndices || [0, 1, 2, 3]).map(function (i) { return expenseState.members[i]; }).join("、");
-          var mainAmt = item.currency === "KRW" ? ("₩ " + formatNum(item.amount)) : ("NT$ " + formatNum(item.amount));
-          var subAmt = item.currency === "KRW" ? ("≈ NT$ " + formatNum(item.amount / rate)) : ("≈ ₩ " + formatNum(item.amount * rate));
-
-          return '<div class="expense-row">' +
-            '<div style="flex:1;">' +
-              '<div class="exp-name">' + escapeHtml(item.title) + '</div>' +
-              '<div class="exp-meta">' + escapeHtml(item.day + " · " + item.cat) + ' ｜ ' + payerHtml + '</div>' +
-              '<div class="exp-meta">分攤：' + escapeHtml(splits) + '</div>' +
-            '</div>' +
-            '<div class="exp-right">' +
-              '<div class="exp-main">' + mainAmt + '</div>' +
-              '<div class="exp-sub">' + subAmt + '</div>' +
-              '<button type="button" class="btn-text-danger" data-del-exp="' + item.id + '" style="padding:2px 0;">刪除</button>' +
-            '</div>' +
-          '</div>';
-        }).join("");
-
-        listEl.querySelectorAll("[data-del-exp]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var id = btn.getAttribute("data-del-exp");
-            expenseState.items = expenseState.items.filter(function (x) { return x.id !== id; });
-            saveState(STORAGE_KEYS.EXPENSE_STATE, expenseState);
-            renderExpenseDashboard();
-            showToast("已刪除帳目");
-          });
-        });
-      }
-
-      document.getElementById("addExpenseForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        var titleEl = document.getElementById("expTitle");
-        var amtEl = document.getElementById("expAmount");
-        var title = titleEl.value.trim();
-        var amount = parseFloat(amtEl.value);
-        if (!title || !amount || amount <= 0) return;
-
-        var splitIndices = [];
-        document.querySelectorAll('input[name="splitMember"]:checked').forEach(function (cb) {
-          splitIndices.push(parseInt(cb.value, 10));
-        });
-        if (splitIndices.length === 0) {
-          showToast("請至少勾選 1 位分攤成員");
-          return;
-        }
-
-        var rawPayer = document.getElementById("expPayer").value;
-        var payerVal = rawPayer === "pool" ? "pool" : parseInt(rawPayer, 10);
-
-        expenseState.items.push({
-          id: "e_" + Date.now(),
-          title: title,
-          day: document.getElementById("expDay").value,
-          cat: document.getElementById("expCat").value,
-          currency: document.getElementById("expCurrency").value,
-          amount: amount,
-          payerIdx: payerVal,
-          splitIndices: splitIndices
-        });
-
-        titleEl.value = "";
-        amtEl.value = "";
-        saveState(STORAGE_KEYS.EXPENSE_STATE, expenseState);
-        renderExpenseDashboard();
-        showToast(payerVal === "pool" ? "已記帳並自公費錢包扣款" : "已儲存這筆帳目");
-      });
-
-      document.getElementById("clearExpensesBtn").addEventListener("click", function () {
-        if (expenseState.items.length === 0) return;
-        if (window.confirm("確定要清空全部支出明細嗎？")) {
-          expenseState.items = [];
-          saveState(STORAGE_KEYS.EXPENSE_STATE, expenseState);
-          renderExpenseDashboard();
-          showToast("已清空支出明細");
-        }
-      });
-
-      document.getElementById("copyReportBtn").addEventListener("click", function () {
-        if (expenseState.items.length === 0 && !expenseState.poolKrw) {
-          showToast("尚無帳目可複製");
-          return;
-        }
-        var res = computeSettlement();
-        var lines = [
-          "【首爾五天四夜｜公費＆分帳結算單】",
-          "匯率：1 TWD = " + expenseState.rate + " KRW",
-          "總支出：NT$ " + formatNum(res.totalTwd) + "（約 ₩" + formatNum(res.totalKrw) + "）"
-        ];
-        if (res.poolInKrw > 0 || res.poolSpentKrw > 0) {
-          lines.push("------------------");
-          lines.push("💵 公費錢包（韓元信封）：");
-          lines.push("• 總入金：₩" + formatNum(res.poolInKrw) + "（每人出 ₩" + formatNum(res.poolInKrw / 4) + "）");
-          lines.push("• 公費已支出：₩" + formatNum(res.poolSpentKrw));
-          lines.push("• 信封剩餘：₩" + formatNum(res.poolRemainKrw) + "（每人可分回 ₩" + formatNum(res.poolRemainKrw / 4) + "）");
-        }
-        lines.push("------------------");
-        lines.push("⚖️ 個人墊付最簡結算：");
-        if (res.transfers.length === 0) {
-          lines.push("收支已平衡，無須互相轉帳");
-        } else {
-          res.transfers.forEach(function (t) {
-            lines.push("• " + expenseState.members[t.from] + " ➔ " + expenseState.members[t.to] + "：NT$ " + formatNum(t.twd) + " (₩" + formatNum(t.krw) + ")");
-          });
-        }
-        if (expenseState.items.length > 0) {
-          lines.push("------------------");
-          expenseState.items.forEach(function (item, idx) {
-            var u = item.currency === "KRW" ? "₩" : "NT$";
-            var who = item.payerIdx === "pool" ? "公費錢包" : (expenseState.members[item.payerIdx] + "先付");
-            lines.push((idx + 1) + ". [" + item.day + "] " + item.title + " " + u + formatNum(item.amount) + "（" + who + "）");
-          });
-        }
-        copyText(lines.join("\n"), "分帳結算單");
-      });
-
-      document.getElementById("exportSyncBtn").addEventListener("click", function () {
-        var payload = JSON.stringify(expenseState);
-        copyText(payload, "帳本同步碼（請貼給旅伴）");
-      });
-
-      document.getElementById("importSyncBtn").addEventListener("click", function () {
-        var raw = window.prompt("請貼上旅伴傳給你的「帳本同步碼」：");
-        if (!raw) return;
-        try {
-          var parsed = JSON.parse(raw.trim());
-          if (!parsed || !Array.isArray(parsed.members) || !Array.isArray(parsed.items)) {
-            throw new Error("Invalid format");
-          }
-          parsed.poolKrw = Number(parsed.poolKrw) || 0;
-          expenseState = parsed;
-          walletDrawerOpen = expenseState.poolKrw === 0;
-          saveState(STORAGE_KEYS.EXPENSE_STATE, expenseState);
-          renderWalletDrawerState();
-          renderMemberSettings();
-          renderExpenseFormMembers(false);
-          renderExpenseDashboard();
-          updateTaxCalculator();
-          showToast("已成功同步旅伴帳本！");
-        } catch (err) {
-          showToast("同步碼格式不正確，請重新確認");
-        }
-      });
-
-      /* ========== 啟動渲染 ========== */
-      renderDaySelector();
-      renderItinerary();
-      updateTaxCalculator();
-      renderShoppingWishlist();
-      renderKoreanPhrases();
-      renderPackingList();
-      renderWalletDrawerState();
-      renderMemberSettings();
-      renderExpenseFormMembers(false);
-      renderExpenseDashboard();
-    })();
-  </script>
-</body>
-</html>
+        var dForecast = weatherState.daily && weatherState.daily[dayObj.fullDate]
+          ? weatherState.daily[dayObj.fullDate]
+          : null;
+        var curNow = weatherState.current;
+
+        var nowBadgeText = weatherLoading
+          ? "連線更新中..."
+          : (curNow && typeof curNow.temp === "number"
+              ? ("目前首爾 " + Math.round(curNow.temp) + "°C · 🔄")
+              : "🔄 取得即時天氣");
+
+        var wInfo = dForecast ? getWeatherInfo(dForecast.code) : { icon: "⛅", text: "首爾冬日均溫參考" };
+        var minT = dForecast && typeof dForecast.min === "number" ? Math.round(dForecast.min) : dayObj.fallbackMin;
+        var maxT = dForecast && typeof dForecast.max === "number" ? Math.round(dForecast.max) : dayObj.fallbackMax;
+        var tempStr = minT + "°C ~ " + maxT + "°C";
+
+        var pillsHtml = "";
